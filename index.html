@@ -25,6 +25,16 @@
   window.ctbKeepCopy=function(o){
     try{
       if(!o||!o.message||!String(o.message).trim())return;
+/* A finished request must reach GA4 and Meta. The click listener above only sees
+         <a href> clicks, and the hand-off is a scripted navigation, so without this every
+         completed request was invisible: grocery showed 4 key events in five months while
+         the orders arrived fine. The event below is the one GA4 already counts as key.
+         Aggregate params only, never the guest's name, phone or email. It must never
+         break or delay the hand-off, so it has its own try/catch. */
+      try{
+        if(typeof gtag==='function')gtag('event','generate_lead',{form:o.form,method:o.channel||'email'});
+        if(typeof fbq==='function')fbq('track','Lead');
+      }catch(e){}
       var body=JSON.stringify({
         form:o.form,channel:o.channel||'email',message:String(o.message),page:location.href,
         name:o.name||'',phone:o.phone||'',email:o.email||'',date:o.date||''});
